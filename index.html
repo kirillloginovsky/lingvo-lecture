@@ -248,6 +248,16 @@
       color: var(--rhino);
     }
 
+    .step-node.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .step-node.locked .step-circle {
+      background: rgba(244, 218, 212, 0.55);
+      border-style: dashed;
+    }
+
     .stepper-line {
       position: absolute;
       top: 17px;
@@ -456,6 +466,21 @@
     /* ==========================================================================
        8. СТАТИСТИКА И ОБЪЯСНЕНИЕ
        ========================================================================== */
+    .answer-waiting-box {
+      display: none;
+      background: rgba(244, 218, 212, 0.45);
+      border: 1px dashed var(--dull-pink);
+      border-left: 4px solid var(--rhino);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--rhino);
+      line-height: 1.45;
+      animation: fadeIn 0.3s ease;
+    }
+
     .answer-feedback-box {
       display: none;
       background: rgba(255, 245, 243, 0.9);
@@ -788,6 +813,77 @@
       box-shadow: 0 0 16px var(--cherry-glow);
     }
 
+    .btn-toggle-hint.active {
+      background: var(--rhino);
+      border-color: var(--rhino);
+      color: #FFFFFF;
+      box-shadow: 0 0 16px var(--rhino-glow);
+    }
+
+    .btn-reset-lecture {
+      background: rgba(255, 245, 243, 0.95);
+      border-color: var(--dull-pink);
+      color: var(--rhino);
+    }
+
+    .btn-reset-lecture.needs-sync {
+      background: var(--cherry);
+      border-color: var(--cherry);
+      color: #FFFFFF;
+      box-shadow: 0 0 16px var(--cherry-glow);
+    }
+
+    .proj-sync-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--cherry-light);
+      border: 1.5px solid var(--cherry);
+      color: var(--cherry);
+      font-size: 14px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .proj-hint-box,
+    .proj-explain-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .proj-hint-box {
+      background: rgba(255, 250, 245, 0.95);
+      border: 1px dashed var(--dull-pink);
+      border-left: 4px solid var(--dull-pink);
+      color: var(--rhino);
+      box-shadow: 0 4px 14px rgba(221, 140, 150, 0.18);
+    }
+
+    .proj-explain-box {
+      background: var(--cherry-light);
+      border: 1px solid var(--cherry-border);
+      border-left: 4px solid var(--cherry);
+      color: var(--rhino);
+      box-shadow: 0 4px 14px rgba(139, 17, 44, 0.14);
+    }
+
+    .show-hint .proj-hint-box {
+      display: block;
+    }
+
+    .show-correct .proj-explain-box {
+      display: block;
+    }
+
     .projector-focus-slide {
       padding: 32px 36px;
       display: none;
@@ -834,6 +930,13 @@
       box-shadow: 0 0 16px rgba(244, 218, 212, 0.5);
     }
 
+    .question-prompt {
+      display: block;
+      margin-top: 8px;
+      font-weight: 800;
+      color: var(--cherry);
+    }
+
     .focus-chart-container {
       display: flex;
       flex-direction: column;
@@ -849,14 +952,46 @@
     .focus-chart-info {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
       font-size: 15px;
       font-weight: 600;
       color: var(--rhino);
     }
 
+    .proj-opt-label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 9px;
+      line-height: 1.35;
+    }
+
+    .proj-opt-letter {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 50%;
+      background: #F8E4DF;
+      color: var(--rhino);
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .show-correct .is-correct-row .proj-opt-letter {
+      background: var(--cherry);
+      color: #FFFFFF;
+      box-shadow: 0 0 8px var(--cherry-glow);
+    }
+
     .focus-chart-count {
       color: var(--text-muted);
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .focus-progress-track {
@@ -961,7 +1096,7 @@
     <header class="header-card glowing-card">
       <div class="badge">Введение в языкознание • Тема 7</div>
       <h1>Лингвистический детектив</h1>
-      <p>Генеалогия против типологии • Интерактивный практикум</p>
+      <p>Классификация языков • Интерактивный практикум</p>
     </header>
 
     <!-- Степпер этапов -->
@@ -983,302 +1118,35 @@
       </div>
       <div class="step-node" data-step="4" onclick="goToStep(4)">
         <div class="step-circle">💙</div>
-        <div class="step-label">Конспект</div>
+        <div class="step-label">Презентация</div>
       </div>
     </nav>
 
-    <!-- СЛАЙД 1: ЗАДАЧА 1 -->
+    <!-- СЛАЙДЫ 1–3 ГЕНЕРИРУЮТСЯ ИЗ ЕДИНОГО ИСТОЧНИКА QUIZ_QUESTIONS -->
     <main>
-      <section id="step-1" class="step-slide active" data-q="q1">
-        <div class="quiz-card glowing-card">
-          <div class="quiz-card-header">
-            <span class="quiz-num-badge">🔍 Задача 1 из 3</span>
-            <span class="badge badge-cherry">Морфология</span>
-          </div>
-          
-          <h2 class="quiz-question-title">Морфологическая диагностика</h2>
-          
-          <div class="quiz-condition-box">
-            Дана парадигма из татарского языка:<br>
-            <strong>кыз</strong> (девочка) → <strong>кыз-лар</strong> (девочки) → <strong>кыз-лар-га</strong> (девочкам).<br>
-            <em>Определите морфологический тип языка:</em>
-          </div>
+      <div id="student-quiz-mount"></div>
 
-          <!-- Иллюстрация 1: Морфемный поезд агглютинации -->
-          <div class="illustration-box">
-            <svg viewBox="0 0 360 85" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Вагон 1: Корень (Rhino) -->
-              <rect x="10" y="15" width="95" height="45" rx="8" fill="#2E4060" />
-              <text x="57" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">кыз</text>
-              <text x="57" y="52" fill="#F4DAD4" font-size="9" text-anchor="middle">КОРЕНЬ (девочка)</text>
-              
-              <!-- Соединитель 1 (Dull Pink) -->
-              <line x1="105" y1="37" x2="125" y2="37" stroke="#DD8C96" stroke-width="4" stroke-dasharray="2 2"/>
-              <circle cx="115" cy="37" r="4" fill="#DD8C96"/>
-
-              <!-- Вагон 2: Мн. число (Вишнёвый) -->
-              <rect x="125" y="15" width="95" height="45" rx="8" fill="#8B112C" />
-              <text x="172" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">-лар</text>
-              <text x="172" y="52" fill="#FCECEF" font-size="9" text-anchor="middle">АФФИКС МН. Ч.</text>
-
-              <!-- Соединитель 2 (Dull Pink) -->
-              <line x1="220" y1="37" x2="240" y2="37" stroke="#DD8C96" stroke-width="4" stroke-dasharray="2 2"/>
-              <circle cx="230" cy="37" r="4" fill="#DD8C96"/>
-
-              <!-- Вагон 3: Дат. падеж (Dull Pink) -->
-              <rect x="240" y="15" width="105" height="45" rx="8" fill="#DD8C96" />
-              <text x="292" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">-га</text>
-              <text x="292" y="52" fill="#FDF4F5" font-size="9" text-anchor="middle">АФФИКС ДАТ. ПАД.</text>
-            </svg>
-            <div class="illustration-caption">«Агглютинация»: однозначные аффиксы нанизываются цепочкой как вагончики</div>
-          </div>
-
-          <!-- Варианты ответа -->
-          <div class="options-group">
-            <button type="button" class="option-btn" data-opt="opt1" onclick="selectStudentOption('q1', 'opt1', this)">
-              <span class="option-letter">A</span>
-              <span>Агглютинативный (однозначные аффиксы нанизываются цепочкой)</span>
-            </button>
-            <button type="button" class="option-btn" data-opt="opt2" onclick="selectStudentOption('q1', 'opt2', this)">
-              <span class="option-letter">B</span>
-              <span>Флективный (одно окончание несёт пучок значений)</span>
-            </button>
-            <button type="button" class="option-btn" data-opt="opt3" onclick="selectStudentOption('q1', 'opt3', this)">
-              <span class="option-letter">C</span>
-              <span>Изолирующий (грамматика выражается только порядком слов)</span>
-            </button>
-          </div>
-
-          <!-- Статистика и комментарий после выбора -->
-          <div id="feedback-q1" class="answer-feedback-box">
-            <div class="feedback-title">
-              <span>📊 Распределение ответов аудитории:</span>
-            </div>
-            
-            <div class="mini-chart">
-              <div class="mini-chart-row" data-opt="opt1">
-                <div class="mini-chart-info"><span>Агглютинативный (A)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill correct" style="width: 0%;"></div></div>
-              </div>
-              <div class="mini-chart-row" data-opt="opt2">
-                <div class="mini-chart-info"><span>Флективный (B)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 0%;"></div></div>
-              </div>
-              <div class="mini-chart-row" data-opt="opt3">
-                <div class="mini-chart-info"><span>Изолирующий (C)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 0%;"></div></div>
-              </div>
-            </div>
-
-            <div class="feedback-explanation" style="margin-top:12px;">
-              💡 <strong>Разбор:</strong> В татарском языке к неизменяемому корню <em>кыз</em> приклеиваются строго разграниченные суффиксы: <em>-лар</em> выражает только множественность, а <em>-га</em> — только падеж. Это эталонная агглютинация!
-            </div>
-          </div>
-
-          <!-- Навигация -->
-          <div class="action-btn-row">
-            <button id="btn-next-1" class="btn-nav btn-next" onclick="goToStep(2)" disabled>
-              <span>К вопросу 2 →</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- СЛАЙД 2: ЗАДАЧА 2 -->
-      <section id="step-2" class="step-slide" data-q="q2">
-        <div class="quiz-card glowing-card">
-          <div class="quiz-card-header">
-            <span class="quiz-num-badge">🔍 Задача 2 из 3</span>
-            <span class="badge">Генеалогия vs Ареал</span>
-          </div>
-
-          <h2 class="quiz-question-title">Генеалогия против ареала</h2>
-          
-          <div class="quiz-condition-box">
-            В японском языке тысячи заимствований из китайского и используется китайская иероглифика (кандзи), но грамматика строится на суффиксах.<br>
-            <em>Являются ли эти языки генеалогически родственными?</em>
-          </div>
-
-          <!-- Иллюстрация 2: Ареал vs Генеалогия -->
-          <div class="illustration-box">
-            <svg viewBox="0 0 360 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Древо Китая (Dull Pink) -->
-              <rect x="15" y="10" width="130" height="42" rx="8" fill="#DD8C96" />
-              <text x="80" y="28" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">Китайский</text>
-              <text x="80" y="44" fill="#FDF3F4" font-size="9" text-anchor="middle">Сино-тибетская семья</text>
-
-              <!-- Древо Японии (Rhino) -->
-              <rect x="215" y="10" width="130" height="42" rx="8" fill="#2E4060" />
-              <text x="280" y="28" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">Японский</text>
-              <text x="280" y="44" fill="#F4DAD4" font-size="9" text-anchor="middle">Японо-рюкюская семья</text>
-
-              <!-- Мост заимствований (Вишнёвый) -->
-              <path d="M 148 31 L 210 31" stroke="#8B112C" stroke-width="3" stroke-dasharray="4 2"/>
-              <polygon points="148,27 140,31 148,35" fill="#8B112C"/>
-              <polygon points="210,27 218,31 210,35" fill="#8B112C"/>
-              
-              <rect x="110" y="60" width="140" height="22" rx="4" fill="#FCECEF" stroke="#E8A8B6"/>
-              <text x="180" y="75" fill="#8B112C" font-size="9.5" font-weight="bold" text-anchor="middle">Ареальный контакт ⚡</text>
-            </svg>
-            <div class="illustration-caption">Культурный контакт и письмо не означают общего предка (разные языковые семьи!)</div>
-          </div>
-
-          <!-- Варианты ответа -->
-          <div class="options-group">
-            <button type="button" class="option-btn" data-opt="opt1" onclick="selectStudentOption('q2', 'opt1', this)">
-              <span class="option-letter">A</span>
-              <span>Нет, это результат ареального контакта при разном происхождении</span>
-            </button>
-            <button type="button" class="option-btn" data-opt="opt2" onclick="selectStudentOption('q2', 'opt2', this)">
-              <span class="option-letter">B</span>
-              <span>Да, оба относятся к сино-тибетской языковой семье</span>
-            </button>
-            <button type="button" class="option-btn" data-opt="opt3" onclick="selectStudentOption('q2', 'opt3', this)">
-              <span class="option-letter">C</span>
-              <span>Да, так как у них общий праязык</span>
-            </button>
-          </div>
-
-          <!-- Статистика и комментарий после выбора -->
-          <div id="feedback-q2" class="answer-feedback-box">
-            <div class="feedback-title">
-              <span>📊 Распределение ответов аудитории:</span>
-            </div>
-            
-            <div class="mini-chart">
-              <div class="mini-chart-row" data-opt="opt1">
-                <div class="mini-chart-info"><span>Нет, ареальный контакт (A)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill correct" style="width: 0%;"></div></div>
-              </div>
-              <div class="mini-chart-row" data-opt="opt2">
-                <div class="mini-chart-info"><span>Да, сино-тибетская (B)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 0%;"></div></div>
-              </div>
-              <div class="mini-chart-row" data-opt="opt3">
-                <div class="mini-chart-info"><span>Да, общий праязык (C)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 0%;"></div></div>
-              </div>
-            </div>
-
-            <div class="feedback-explanation" style="margin-top:12px;">
-              💡 <strong>Разбор:</strong> Японский и китайский происходят от совершенно разных предков. Заимствование иероглифов и слов произошло в результате многовекового культурного взаимодействия (ареальный контакт).
-            </div>
-          </div>
-
-          <div class="action-btn-row">
-            <button class="btn-nav btn-prev" onclick="goToStep(1)">← Назад</button>
-            <button id="btn-next-2" class="btn-nav btn-next" onclick="goToStep(3)" disabled>
-              <span>К вопросу 3 →</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- СЛАЙД 3: ЗАДАЧА 3 -->
-      <section id="step-3" class="step-slide" data-q="q3">
-        <div class="quiz-card glowing-card">
-          <div class="quiz-card-header">
-            <span class="quiz-num-badge">🔍 Задача 3 из 3</span>
-            <span class="badge badge-cherry">Типология</span>
-          </div>
-
-          <h2 class="quiz-question-title">Типологический параллелизм</h2>
-          
-          <div class="quiz-condition-box">
-            Какое явление в современном английском языке типологически сближает его с изолирующим китайским?
-          </div>
-
-          <!-- Иллюстрация 3: Конверсия (Rhino vs Вишня) -->
-          <div class="illustration-box">
-            <svg viewBox="0 0 360 85" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Блок Английский (Rhino) -->
-              <rect x="15" y="15" width="150" height="48" rx="8" fill="#2E4060"/>
-              <text x="90" y="34" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">work (сущ.) ⇄ work (гл.)</text>
-              <text x="90" y="52" fill="#F4DAD4" font-size="9" text-anchor="middle">Конверсия без аффиксов</text>
-
-              <!-- Двусторонняя связь (Dull Pink) -->
-              <path d="M 170 39 L 190 39" stroke="#DD8C96" stroke-width="3"/>
-              
-              <!-- Блок Китайский (Вишня) -->
-              <rect x="195" y="15" width="150" height="48" rx="8" fill="#8B112C"/>
-              <text x="270" y="34" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">我看书 (S + V + O)</text>
-              <text x="270" y="52" fill="#FCECEF" font-size="9" text-anchor="middle">Порядок слов</text>
-            </svg>
-            <div class="illustration-caption">В обоих языках грамматическая функция слова зависит от позиции во фразе</div>
-          </div>
-
-          <!-- Варианты ответа -->
-          <div class="options-group">
-            <button type="button" class="option-btn" data-opt="opt1" onclick="selectStudentOption('q3', 'opt1', this)">
-              <span class="option-letter">A</span>
-              <span>Конверсия (work — to work: смена части речи без изменения формы)</span>
-            </button>
-            <button type="button" class="option-btn" data-opt="opt2" onclick="selectStudentOption('q3', 'opt2', this)">
-              <span class="option-letter">B</span>
-              <span>Наличие артиклей (a / the)</span>
-            </button>
-            <button type="button" class="option-btn" data-opt="opt3" onclick="selectStudentOption('q3', 'opt3', this)">
-              <span class="option-letter">C</span>
-              <span>Чередование гласных в корне (sing — sang — sung)</span>
-            </button>
-          </div>
-
-          <!-- Статистика и комментарий после выбора -->
-          <div id="feedback-q3" class="answer-feedback-box">
-            <div class="feedback-title">
-              <span>📊 Распределение ответов аудитории:</span>
-            </div>
-            
-            <div class="mini-chart">
-              <div class="mini-chart-row" data-opt="opt1">
-                <div class="mini-chart-info"><span>Конверсия (A)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill correct" style="width: 0%;"></div></div>
-              </div>
-              <div class="mini-chart-row" data-opt="opt2">
-                <div class="mini-chart-info"><span>Артикли (B)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 0%;"></div></div>
-              </div>
-              <div class="mini-chart-row" data-opt="opt3">
-                <div class="mini-chart-info"><span>Чередование гласных (C)</span><span class="pct">0%</span></div>
-                <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 0%;"></div></div>
-              </div>
-            </div>
-
-            <div class="feedback-explanation" style="margin-top:12px;">
-              💡 <strong>Разбор:</strong> В китайском языке нет окончаний, слово может быть и существительным, и глаголом в зависимости от контекста. В английском утрата окончаний привела к конверсии — идентичному грамматическому механизму!
-            </div>
-          </div>
-
-          <div class="action-btn-row">
-            <button class="btn-nav btn-prev" onclick="goToStep(2)">← Назад</button>
-            <button id="btn-next-3" class="btn-nav btn-next" onclick="goToStep(4)" disabled>
-              <span>Завершить практикум 🏁</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- СЛАЙД 4: ФИНАЛ И СКАЧИВАНИЕ PDF СО СВЕТЯЩЕЙСЯ АУРОЙ -->
+      <!-- СЛАЙД 4: ФИНАЛ И СКАЧИВАНИЕ ПРЕЗЕНТАЦИИ СО СВЕТЯЩЕЙСЯ АУРОЙ -->
       <section id="step-4" class="step-slide">
         <div class="finish-card glowing-card">
           <div class="finish-icon">🎓</div>
           <h2>Практикум завершён!</h2>
           <p>
             Вы успешно ответили на все 3 лингвистические задачи.<br>
-            Скачайте методический навигатор для подготовки к семинару:
+            Скачайте презентацию лекции для повторения материала и подготовки к семинару:
           </p>
 
-          <a id="btn-download-pdf" href="konspekt.pdf" download="Классификация_языков_Навигатор.pdf" target="_blank" class="btn-download-pdf">
-            <span>Скачать навигатор (PDF)</span>
+          <a id="btn-download-file" href="presentation.pptx" download="Классификация_языков_Презентация.pptx" target="_blank" class="btn-download-pdf">
+            <span>Скачать презентацию (.pptx)</span>
             <span style="font-size:20px;">💙🍒</span>
           </a>
 
           <div id="download-msg" class="download-success-msg">
-            Спасибо! Файл скачивается. Синие и вишнёвые сердечки уже летят на проектор! 💙🍒
+            Спасибо! Презентация скачивается. Синие и вишнёвые сердечки уже летят на проектор! 💙🍒
           </div>
 
-          <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(221, 140, 150, 0.35); font-size: 13px; color: var(--text-muted);">
-            📄 <strong>В навигаторе внутри:</strong> матрица морфологических типов, сводная карта семей и глоссарий из 12 базовых терминов.
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 1px dashed rgba(221, 140, 150, 0.35); font-size: 13px; color: var(--text-muted);">
+            🧭 <strong>Три координаты темы:</strong> генеалогия (родство), типология (строение слова), ареал (контакты языков).
           </div>
         </div>
       </section>
@@ -1301,18 +1169,18 @@
     <nav class="projector-nav-tabs">
       <button class="proj-tab-btn active" onclick="switchProjectorTab(1)">Задача 1: Морфология</button>
       <button class="proj-tab-btn" onclick="switchProjectorTab(2)">Задача 2: Ареал vs Родство</button>
-      <button class="proj-tab-btn" onclick="switchProjectorTab(3)">Задача 3: Конверсия</button>
-      <button class="proj-tab-btn" onclick="switchProjectorTab(4)">Финальный навигатор 💙🍒</button>
+      <button class="proj-tab-btn" onclick="switchProjectorTab(3)">Задача 3: Строение фразы</button>
+      <button class="proj-tab-btn" onclick="switchProjectorTab(4)">Презентация и итоги 💙🍒</button>
     </nav>
 
     <header class="projector-header glowing-card">
       <div class="projector-title">
         <div class="badge badge-live">Режим аудитории • Live Sync</div>
         <h1>Классификация языков: статистика аудитории</h1>
-        <p>Нажимайте клавиши ← и → на клавиатуре для переключения слайдов</p>
+        <p>Клавиши ← и → переключают слайды • Подсказка и ответ настраиваются для каждого вопроса отдельно</p>
       </div>
 
-      <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
         <div class="metric-badge">
           <span>Студентов:</span>
           <span id="proj-metric-students" class="metric-value">0</span>
@@ -1321,180 +1189,33 @@
           <span>Скачиваний:</span>
           <span id="proj-metric-downloads" class="metric-value metric-heart">0</span>
         </div>
+        <button id="btn-toggle-hint" class="btn-toggle-answers btn-toggle-hint" onclick="toggleProjectorHint()">
+          <span>💡 Показать подсказку</span>
+        </button>
         <button id="btn-toggle-correct" class="btn-toggle-answers" onclick="toggleProjectorCorrect()">
           <span>👁️ Показать верный ответ</span>
+        </button>
+        <button id="btn-reset-lecture" class="btn-toggle-answers btn-reset-lecture" onclick="resetProjectorLecture()" title="Обнулить голоса, скачивания и начать с Задачи 1">
+          <span>↺ Сбросить всё (Задача 1)</span>
         </button>
       </div>
     </header>
 
-    <!-- Слайд 1 на проекторе -->
-    <section id="proj-slide-1" class="projector-focus-slide glowing-card active">
-      <div class="focus-grid">
-        <div class="focus-left">
-          <div class="badge badge-cherry">Задача 1</div>
-          <h2>Морфологическая диагностика (Алтайская семья)</h2>
-          <div class="focus-condition">
-            Татарский язык:<br>
-            <strong>кыз</strong> (девочка) → <strong>кыз-лар</strong> (девочки) → <strong>кыз-лар-га</strong> (девочкам).
-          </div>
-          <!-- Векторная схема на проекторе -->
-          <div class="illustration-box">
-            <svg viewBox="0 0 360 85" fill="none" style="max-width:420px;">
-              <rect x="10" y="15" width="95" height="45" rx="8" fill="#2E4060" />
-              <text x="57" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">кыз</text>
-              <text x="57" y="52" fill="#F4DAD4" font-size="9" text-anchor="middle">КОРЕНЬ</text>
-              <line x1="105" y1="37" x2="125" y2="37" stroke="#DD8C96" stroke-width="4" stroke-dasharray="2 2"/>
-              <circle cx="115" cy="37" r="4" fill="#DD8C96"/>
-              <rect x="125" y="15" width="95" height="45" rx="8" fill="#8B112C" />
-              <text x="172" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">-лар</text>
-              <text x="172" y="52" fill="#FCECEF" font-size="9" text-anchor="middle">МН. ЧИСЛО</text>
-              <line x1="220" y1="37" x2="240" y2="37" stroke="#DD8C96" stroke-width="4" stroke-dasharray="2 2"/>
-              <circle cx="230" cy="37" r="4" fill="#DD8C96"/>
-              <rect x="240" y="15" width="105" height="45" rx="8" fill="#DD8C96" />
-              <text x="292" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">-га</text>
-              <text x="292" y="52" fill="#FDF4F5" font-size="9" text-anchor="middle">ДАТ. ПАДЕЖ</text>
-            </svg>
-          </div>
-        </div>
+    <div id="proj-sync-banner" class="proj-sync-banner">
+      <span id="proj-sync-banner-text">У студентов открыт другой шаг (возможно, с прошлого теста).</span>
+      <button class="btn-toggle-answers active" onclick="resetProjectorLecture()">
+        <span>↺ Сбросить всё и начать с Задачи 1</span>
+      </button>
+    </div>
 
-        <div class="focus-chart-container" id="proj-chart-q1">
-          <div class="focus-chart-row is-correct-row" data-opt="opt1">
-            <div class="focus-chart-info">
-              <span>Агглютинативный <span class="correct-badge-proj">✓ Верно</span></span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
+    <!-- СЛАЙДЫ 1–3 ПРОЕКТОРА ГЕНЕРИРУЮТСЯ ИЗ ЕДИНОГО ИСТОЧНИКА QUIZ_QUESTIONS -->
+    <div id="projector-quiz-mount"></div>
 
-          <div class="focus-chart-row" data-opt="opt2">
-            <div class="focus-chart-info">
-              <span>Флективный</span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-
-          <div class="focus-chart-row" data-opt="opt3">
-            <div class="focus-chart-info">
-              <span>Изолирующий</span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Слайд 2 на проекторе -->
-    <section id="proj-slide-2" class="projector-focus-slide glowing-card">
-      <div class="focus-grid">
-        <div class="focus-left">
-          <div class="badge">Задача 2</div>
-          <h2>Генеалогия против ареала</h2>
-          <div class="focus-condition">
-            Японский и китайский:<br>
-            Тысячи заимствований и иероглифы кандзи, но грамматика на цепочках суффиксов.
-          </div>
-          <div class="illustration-box">
-            <svg viewBox="0 0 360 90" fill="none" style="max-width:420px;">
-              <rect x="15" y="10" width="130" height="42" rx="8" fill="#DD8C96" />
-              <text x="80" y="28" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">Китайский</text>
-              <text x="80" y="44" fill="#FDF3F4" font-size="9" text-anchor="middle">Сино-тибетская семья</text>
-              <rect x="215" y="10" width="130" height="42" rx="8" fill="#2E4060" />
-              <text x="280" y="28" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">Японский</text>
-              <text x="280" y="44" fill="#F4DAD4" font-size="9" text-anchor="middle">Японо-рюкюская семья</text>
-              <path d="M 148 31 L 210 31" stroke="#8B112C" stroke-width="3" stroke-dasharray="4 2"/>
-              <polygon points="148,27 140,31 148,35" fill="#8B112C"/>
-              <polygon points="210,27 218,31 210,35" fill="#8B112C"/>
-              <rect x="110" y="60" width="140" height="22" rx="4" fill="#FCECEF" stroke="#E8A8B6"/>
-              <text x="180" y="75" fill="#8B112C" font-size="9.5" font-weight="bold" text-anchor="middle">Ареальный контакт ⚡</text>
-            </svg>
-          </div>
-        </div>
-
-        <div class="focus-chart-container" id="proj-chart-q2">
-          <div class="focus-chart-row is-correct-row" data-opt="opt1">
-            <div class="focus-chart-info">
-              <span>Нет, ареальный контакт <span class="correct-badge-proj">✓ Верно</span></span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-
-          <div class="focus-chart-row" data-opt="opt2">
-            <div class="focus-chart-info">
-              <span>Да, сино-тибетская семья</span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-
-          <div class="focus-chart-row" data-opt="opt3">
-            <div class="focus-chart-info">
-              <span>Да, общий праязык</span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Слайд 3 на проекторе -->
-    <section id="proj-slide-3" class="projector-focus-slide glowing-card">
-      <div class="focus-grid">
-        <div class="focus-left">
-          <div class="badge badge-cherry">Задача 3</div>
-          <h2>Типологический параллелизм (Английский & Китайский)</h2>
-          <div class="focus-condition">
-            Что типологически сближает аналитический английский с изолирующим китайским?
-          </div>
-          <div class="illustration-box">
-            <svg viewBox="0 0 360 85" fill="none" style="max-width:420px;">
-              <rect x="15" y="15" width="150" height="48" rx="8" fill="#2E4060"/>
-              <text x="90" y="34" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">work (сущ.) ⇄ work (гл.)</text>
-              <text x="90" y="52" fill="#F4DAD4" font-size="9" text-anchor="middle">Конверсия без аффиксов</text>
-              <path d="M 170 39 L 190 39" stroke="#DD8C96" stroke-width="3"/>
-              <rect x="195" y="15" width="150" height="48" rx="8" fill="#8B112C"/>
-              <text x="270" y="34" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">我看书 (S + V + O)</text>
-              <text x="270" y="52" fill="#FCECEF" font-size="9" text-anchor="middle">Порядок слов</text>
-            </svg>
-          </div>
-        </div>
-
-        <div class="focus-chart-container" id="proj-chart-q3">
-          <div class="focus-chart-row is-correct-row" data-opt="opt1">
-            <div class="focus-chart-info">
-              <span>Конверсия (work — to work) <span class="correct-badge-proj">✓ Верно</span></span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-
-          <div class="focus-chart-row" data-opt="opt2">
-            <div class="focus-chart-info">
-              <span>Артикли (a / the)</span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-
-          <div class="focus-chart-row" data-opt="opt3">
-            <div class="focus-chart-info">
-              <span>Чередование гласных (sing/sang)</span>
-              <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
-            </div>
-            <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Слайд 4 на проекторе (Счетчик скачиваний) -->
+    <!-- Слайд 4 на проекторе (Счетчик скачиваний презентации) -->
     <section id="proj-slide-4" class="projector-focus-slide glowing-card proj-final-slide">
-      <div class="badge">Материалы к семинару</div>
+      <div class="badge">Материалы к лекции</div>
       <h2 style="font-size:2rem; font-weight:800; color:var(--rhino); margin-top:10px;">
-        Скачивание методического навигатора
+        Скачивание презентации лекции
       </h2>
       <p style="font-size:1.15rem; color:var(--text-muted); margin-top:8px;">
         Студенты нажимают кнопку скачивания на смартфонах — сердечки взлетают на проекторе:
@@ -1505,7 +1226,7 @@
       </div>
 
       <p style="font-size:1rem; color:#475569;">
-        Методический навигатор (PDF): 12 терминов, матрица морфологических типов и карта языковых семей
+        Презентация лекции (.pptx): три классификации, морфологические типы и разбор кейсов для русского, английского и китайского
       </p>
 
       <div style="margin-top:30px;">
@@ -1539,17 +1260,252 @@
       localStorage.setItem('lingvo_student_id', studentId);
     }
 
+    /* ========================================================================
+       ЕДИНАЯ БАЗА ЗАДАНИЙ (100% СОВПАДЕНИЕ У СТУДЕНТА И ДОКЛАДЧИКА)
+       Правильные ответы: Задача 1 = A (opt1), Задача 2 = B (opt2), Задача 3 = B (opt2)
+       ======================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        stepNum: 1,
+        badge: 'Морфология',
+        badgeCherry: true,
+        title: 'Морфологическая диагностика',
+        conditionHtml: 'Дана парадигма из татарского языка:<br><strong>кыз</strong> (девочка) → <strong>кыз-лар</strong> (девочки) → <strong>кыз-лар-га</strong> (девочкам).',
+        questionText: 'Определите морфологический тип языка:',
+        caption: '«Агглютинация»: однозначные аффиксы нанизываются цепочкой как вагончики',
+        svgHtml: `
+          <svg viewBox="0 0 360 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="15" width="95" height="45" rx="8" fill="#2E4060" />
+            <text x="57" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">кыз</text>
+            <text x="57" y="52" fill="#F4DAD4" font-size="9" text-anchor="middle">КОРЕНЬ (девочка)</text>
+            <line x1="105" y1="37" x2="125" y2="37" stroke="#DD8C96" stroke-width="4" stroke-dasharray="2 2"/>
+            <circle cx="115" cy="37" r="4" fill="#DD8C96"/>
+            <rect x="125" y="15" width="95" height="45" rx="8" fill="#8B112C" />
+            <text x="172" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">-лар</text>
+            <text x="172" y="52" fill="#FCECEF" font-size="9" text-anchor="middle">АФФИКС МН. Ч.</text>
+            <line x1="220" y1="37" x2="240" y2="37" stroke="#DD8C96" stroke-width="4" stroke-dasharray="2 2"/>
+            <circle cx="230" cy="37" r="4" fill="#DD8C96"/>
+            <rect x="240" y="15" width="105" height="45" rx="8" fill="#DD8C96" />
+            <text x="292" y="38" fill="#FFFFFF" font-size="13" font-weight="bold" text-anchor="middle">-га</text>
+            <text x="292" y="52" fill="#FDF4F5" font-size="9" text-anchor="middle">АФФИКС ДАТ. ПАД.</text>
+          </svg>
+        `,
+        options: [
+          { key: 'opt1', letter: 'A', text: 'Агглютинативный (однозначные аффиксы нанизываются цепочкой)' },
+          { key: 'opt2', letter: 'B', text: 'Флективный (одно окончание несёт пучок значений)' },
+          { key: 'opt3', letter: 'C', text: 'Изолирующий (грамматика выражается только порядком слов)' }
+        ],
+        correctOpt: 'opt1',
+        hint: 'Посмотрите, меняется ли корень <em>«кыз»</em> и сколько грамматических значений несёт каждый суффикс. Сравните с турецким примером <em>ev-ler-im-de</em>.',
+        explanation: 'В татарском языке к неизменяемому корню <em>кыз</em> приклеиваются строго разграниченные суффиксы: <em>-лар</em> выражает только множественность, а <em>-га</em> — только дательный падеж. Это эталонная агглютинация!',
+        nextBtnText: 'К вопросу 2 →'
+      },
+      {
+        id: 'q2',
+        stepNum: 2,
+        badge: 'Генеалогия vs Ареал',
+        badgeCherry: false,
+        title: 'Генеалогия против ареала',
+        conditionHtml: 'В японском языке тысячи заимствований из китайского и используется китайская иероглифика (кандзи), но грамматика строится на цепочках суффиксов.',
+        questionText: 'Являются ли эти языки генеалогически родственными?',
+        caption: 'Культурный контакт и письмо не означают общего предка (разные языковые семьи!)',
+        svgHtml: `
+          <svg viewBox="0 0 360 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="10" width="130" height="42" rx="8" fill="#DD8C96" />
+            <text x="80" y="28" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">Китайский</text>
+            <text x="80" y="44" fill="#FDF3F4" font-size="9" text-anchor="middle">Сино-тибетская семья</text>
+            <rect x="215" y="10" width="130" height="42" rx="8" fill="#2E4060" />
+            <text x="280" y="28" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">Японский</text>
+            <text x="280" y="44" fill="#F4DAD4" font-size="9" text-anchor="middle">Японо-рюкюская семья</text>
+            <path d="M 148 31 L 210 31" stroke="#8B112C" stroke-width="3" stroke-dasharray="4 2"/>
+            <polygon points="148,27 140,31 148,35" fill="#8B112C"/>
+            <polygon points="210,27 218,31 210,35" fill="#8B112C"/>
+            <rect x="110" y="60" width="140" height="22" rx="4" fill="#FCECEF" stroke="#E8A8B6"/>
+            <text x="180" y="75" fill="#8B112C" font-size="9.5" font-weight="bold" text-anchor="middle">Ареальный контакт ⚡</text>
+          </svg>
+        `,
+        options: [
+          { key: 'opt1', letter: 'A', text: 'Да, оба относятся к сино-тибетской языковой семье' },
+          { key: 'opt2', letter: 'B', text: 'Нет, это результат ареального контакта при разном происхождении' },
+          { key: 'opt3', letter: 'C', text: 'Да, так как у них общий праязык' }
+        ],
+        correctOpt: 'opt2',
+        hint: 'Вспомните, делают ли заимствованные слова и письменность языки родственниками по происхождению? Обратите внимание на разницу в грамматическом строе.',
+        explanation: 'Японский и китайский происходят от разных предков (разные языковые семьи). Общие слова и иероглифы появились в результате многовекового культурного взаимодействия — ареального контакта.',
+        nextBtnText: 'К вопросу 3 →'
+      },
+      {
+        id: 'q3',
+        stepNum: 3,
+        badge: 'Английский & Китайский',
+        badgeCherry: true,
+        title: 'Строение предложения',
+        conditionHtml: 'Сравните английскую фразу <strong>I will read a book</strong> и китайскую <strong>我将看书</strong> — в обоих предложениях слова выстроены по схеме «подлежащее → сказуемое → дополнение».',
+        questionText: 'Что сближает современный английский и китайский языки в построении фраз?',
+        caption: 'В обоих языках роль слова в предложении определяет его место в строке',
+        svgHtml: `
+          <svg viewBox="0 0 360 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="15" width="150" height="48" rx="8" fill="#2E4060"/>
+            <text x="90" y="34" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">I will read a book</text>
+            <text x="90" y="52" fill="#F4DAD4" font-size="9" text-anchor="middle">S + V + O • минимум окончаний</text>
+            <path d="M 170 39 L 190 39" stroke="#DD8C96" stroke-width="3"/>
+            <circle cx="180" cy="39" r="3.5" fill="#DD8C96"/>
+            <rect x="195" y="15" width="150" height="48" rx="8" fill="#8B112C"/>
+            <text x="270" y="34" fill="#FFFFFF" font-size="12" font-weight="bold" text-anchor="middle">我将看书</text>
+            <text x="270" y="52" fill="#FCECEF" font-size="9" text-anchor="middle">S + V + O • нет окончаний</text>
+          </svg>
+        `,
+        options: [
+          { key: 'opt1', letter: 'A', text: 'Оба языка произошли от одного предка (одна семья)' },
+          { key: 'opt2', letter: 'B', text: 'Главную роль играет порядок слов, а окончаний почти нет' },
+          { key: 'opt3', letter: 'C', text: 'В обоих языках у слов много падежных окончаний, как в русском' }
+        ],
+        correctOpt: 'opt2',
+        hint: 'Вспомните пример с автопереводчиком (<em>«Time flies like an arrow»</em>): почему в русском мы почти не путаем части речи, а в английском и китайском важно место слова в строке?',
+        explanation: 'У китайского (изолирующего) и английского (аналитического) языков разные предки, но в предложении роль слова задаёт строгий порядок слов и контекст, так как падежных и личных окончаний почти нет.',
+        nextBtnText: 'Завершить практикум 🏁'
+      }
+    ];
+
     let studentAnswers = { q1: null, q2: null, q3: null };
     try {
-      const saved = localStorage.getItem('lingvo_student_answers');
+      const saved = localStorage.getItem('lingvo_student_answers_v2');
       if (saved) studentAnswers = JSON.parse(saved);
     } catch (e) {}
 
     let currentStep = 1;
+    let maxAllowedStep = 1;
+    let revealedSteps = [];
+    let latestServerStats = null;
+    let lastServerStep = 1;
+    let isFirstStudentSync = true;
+
     let currentProjTab = 1;
     let lastDownloadCount = 0;
     let isProjectorFirstSync = true;
-    let showCorrect = false;
+    let lastPushAt = 0;
+
+    // Независимое состояние подсказки и правильного ответа для каждого вопроса (1, 2, 3)
+    const projState = {
+      1: { hint: false, correct: false },
+      2: { hint: false, correct: false },
+      3: { hint: false, correct: false }
+    };
+
+    function renderStudentSlides() {
+      const mount = document.getElementById('student-quiz-mount');
+      if (!mount) return;
+      mount.innerHTML = QUIZ_QUESTIONS.map(q => `
+        <section id="step-${q.stepNum}" class="step-slide${q.stepNum === 1 ? ' active' : ''}" data-q="${q.id}">
+          <div class="quiz-card glowing-card">
+            <div class="quiz-card-header">
+              <span class="quiz-num-badge">🔍 Задача ${q.stepNum} из ${QUIZ_QUESTIONS.length}</span>
+              <span class="badge${q.badgeCherry ? ' badge-cherry' : ''}">${q.badge}</span>
+            </div>
+
+            <h2 class="quiz-question-title">${q.title}</h2>
+
+            <div class="quiz-condition-box">
+              ${q.conditionHtml}
+              <span class="question-prompt">${q.questionText}</span>
+            </div>
+
+            <div class="illustration-box">
+              ${q.svgHtml}
+              <div class="illustration-caption">${q.caption}</div>
+            </div>
+
+            <div class="options-group">
+              ${q.options.map(o => `
+                <button type="button" class="option-btn" data-opt="${o.key}" onclick="selectStudentOption('${q.id}', '${o.key}', this)">
+                  <span class="option-letter">${o.letter}</span>
+                  <span>${o.text}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="wait-${q.id}" class="answer-waiting-box">
+              ✅ Ваш ответ принят! Ждём остальных участников — скоро разберём на экране проектора.
+            </div>
+
+            <div id="feedback-${q.id}" class="answer-feedback-box">
+              <div class="feedback-title">
+                <span>📊 Распределение ответов аудитории:</span>
+              </div>
+
+              <div class="mini-chart">
+                ${q.options.map(o => `
+                  <div class="mini-chart-row" data-opt="${o.key}">
+                    <div class="mini-chart-info"><span>${o.letter}. ${o.text}</span><span class="pct">0%</span></div>
+                    <div class="mini-progress-track"><div class="mini-progress-fill${o.key === q.correctOpt ? ' correct' : ''}" style="width: 0%;"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="feedback-explanation" style="margin-top:12px;">
+                💡 <strong>Разбор:</strong> ${q.explanation}
+              </div>
+            </div>
+
+            <div class="action-btn-row">
+              ${q.stepNum > 1 ? `<button class="btn-nav btn-prev" onclick="goToStep(${q.stepNum - 1})">← Назад</button>` : ''}
+              <button id="btn-next-${q.stepNum}" class="btn-nav btn-next" onclick="goToStep(${q.stepNum + 1})" disabled>
+                <span>${q.nextBtnText}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function renderProjectorSlides() {
+      const mount = document.getElementById('projector-quiz-mount');
+      if (!mount) return;
+      mount.innerHTML = QUIZ_QUESTIONS.map(q => `
+        <section id="proj-slide-${q.stepNum}" class="projector-focus-slide glowing-card${q.stepNum === 1 ? ' active' : ''}">
+          <div class="focus-grid">
+            <div class="focus-left">
+              <div class="badge${q.badgeCherry ? ' badge-cherry' : ''}">Задача ${q.stepNum} • ${q.badge}</div>
+              <h2>${q.title}</h2>
+              <div class="focus-condition">
+                ${q.conditionHtml}
+                <span class="question-prompt">${q.questionText}</span>
+              </div>
+              <div class="illustration-box">
+                ${q.svgHtml}
+                <div class="illustration-caption">${q.caption}</div>
+              </div>
+              <div class="proj-hint-box">
+                💡 <strong>Подсказка:</strong> ${q.hint}
+              </div>
+            </div>
+
+            <div class="focus-chart-container" id="proj-chart-${q.id}">
+              ${q.options.map(o => {
+                const isCorrect = o.key === q.correctOpt;
+                return `
+                  <div class="focus-chart-row${isCorrect ? ' is-correct-row' : ''}" data-opt="${o.key}">
+                    <div class="focus-chart-info">
+                      <span class="proj-opt-label">
+                        <span class="proj-opt-letter">${o.letter}</span>
+                        <span>${o.text}${isCorrect ? '<span class="correct-badge-proj">✓ Верно</span>' : ''}</span>
+                      </span>
+                      <span class="focus-chart-count"><span class="cnt">0</span> (<span class="pct">0%</span>)</span>
+                    </div>
+                    <div class="focus-progress-track"><div class="focus-progress-fill" style="width: 0%;"></div></div>
+                  </div>
+                `;
+              }).join('')}
+
+              <div class="proj-explain-box">
+                ✅ <strong>Разбор:</strong> ${q.explanation}
+              </div>
+            </div>
+          </div>
+        </section>
+      `).join('');
+    }
 
     /* ========================================================================
        1. ДВУХЦВЕТНАЯ СИСТЕМА СЕРДЕЧЕК СО СВЕТЯЩИМСЯ ОРЕОЛОМ (CANVAS GLOW)
@@ -1644,33 +1600,34 @@
     }
 
     /* ========================================================================
-       2. ЛОГИКА РЕЖИМА СТУДЕНТА (ПОШАГОВОЕ ПЕРЕКЛЮЧЕНИЕ)
+       2. ЛОГИКА РЕЖИМА СТУДЕНТА (СИНХРОНИЗАЦИЯ ШАГОВ С ПРОЕКТОРОМ)
        ======================================================================== */
     function initStudentMode() {
+      renderStudentSlides();
       document.getElementById('student-screen').style.display = 'block';
 
-      // Восстанавливаем ранее выбранные ответы, если они были
+      // Восстанавливаем ранее выбранные ответы
       ['q1', 'q2', 'q3'].forEach((q, idx) => {
         const val = studentAnswers[q];
         if (val) {
           const btn = document.querySelector(`#step-${idx + 1} .option-btn[data-opt="${val}"]`);
-          if (btn) {
-            btn.classList.add('selected');
-            document.getElementById(`btn-next-${idx + 1}`).disabled = false;
-            document.getElementById(`feedback-${q}`).style.display = 'block';
-          }
+          if (btn) btn.classList.add('selected');
         }
       });
 
-      goToStep(1);
+      goToStep(1, true);
+      updateStudentStepperAndControls();
 
-      // Скачивание PDF + Двухцветный салют сердечек (Синие + Вишнёвые)
-      const btnDownload = document.getElementById('btn-download-pdf');
+      // Запускаем живую синхронизацию с проектором лектора
+      syncStudentState();
+      setInterval(syncStudentState, 1500);
+
+      // Скачивание презентации + Двухцветный салют сердечек (Синие + Вишнёвые)
+      const btnDownload = document.getElementById('btn-download-file');
       btnDownload.addEventListener('click', (e) => {
         const rect = btnDownload.getBoundingClientRect();
         const bx = rect ? (rect.left + rect.width / 2) : (window.innerWidth / 2);
         const by = rect ? (rect.top + rect.height / 2) : (window.innerHeight * 0.7);
-        // Запуск мощного салюта сердечек из кнопки и снизу экрана
         launchHearts(30, bx, by);
         launchHearts(30);
 
@@ -1682,7 +1639,6 @@
           btnDownload.style.opacity = '1';
         }, 3000);
 
-        // Отправка в Google Apps Script
         if (SCRIPT_URL) {
           fetch(SCRIPT_URL, {
             method: 'POST',
@@ -1693,8 +1649,49 @@
       });
     }
 
-    function goToStep(step) {
+    function updateStudentStepperAndControls() {
+      document.querySelectorAll('.step-node').forEach(node => {
+        const nStep = parseInt(node.dataset.step);
+        node.classList.toggle('locked', nStep > maxAllowedStep);
+      });
+
+      QUIZ_QUESTIONS.forEach(q => {
+        const stepNum = q.stepNum;
+        const nextBtn = document.getElementById(`btn-next-${stepNum}`);
+        if (nextBtn) {
+          const unlockedNext = maxAllowedStep >= stepNum + 1;
+          nextBtn.disabled = !unlockedNext;
+          nextBtn.innerHTML = unlockedNext
+            ? `<span>${q.nextBtnText}</span>`
+            : `<span>⏳ Ожидаем лектора...</span>`;
+        }
+
+        const hasAnswered = Boolean(studentAnswers[q.id]);
+        const isRevealed = revealedSteps.includes(stepNum);
+        const waitBox = document.getElementById(`wait-${q.id}`);
+        const feedbackBox = document.getElementById(`feedback-${q.id}`);
+
+        if (waitBox && feedbackBox) {
+          if (hasAnswered && !isRevealed) {
+            waitBox.style.display = 'block';
+            feedbackBox.style.display = 'none';
+          } else if (isRevealed) {
+            waitBox.style.display = 'none';
+            feedbackBox.style.display = 'block';
+            if (latestServerStats && latestServerStats[q.id]) {
+              renderQuestionMiniChart(q.id, latestServerStats[q.id]);
+            }
+          } else {
+            waitBox.style.display = 'none';
+            feedbackBox.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    function goToStep(step, force = false) {
       if (step < 1 || step > 4) return;
+      if (!force && step > maxAllowedStep) return;
       currentStep = step;
 
       document.querySelectorAll('.step-slide').forEach(s => s.classList.remove('active'));
@@ -1713,10 +1710,7 @@
       document.getElementById('stepper-progress').style.width = `calc(${progressPct}% - 40px * ${progressPct/100})`;
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      if (step <= 3) {
-        updateSingleQuestionStats(`q${step}`);
-      }
+      updateStudentStepperAndControls();
     }
 
     async function selectStudentOption(question, option, btnElement) {
@@ -1725,14 +1719,8 @@
       btnElement.classList.add('selected');
 
       studentAnswers[question] = option;
-      localStorage.setItem('lingvo_student_answers', JSON.stringify(studentAnswers));
-
-      const stepNum = question === 'q1' ? 1 : (question === 'q2' ? 2 : 3);
-      const nextBtn = document.getElementById(`btn-next-${stepNum}`);
-      if (nextBtn) nextBtn.disabled = false;
-
-      const feedbackBox = document.getElementById(`feedback-${question}`);
-      if (feedbackBox) feedbackBox.style.display = 'block';
+      localStorage.setItem('lingvo_student_answers_v2', JSON.stringify(studentAnswers));
+      updateStudentStepperAndControls();
 
       if (SCRIPT_URL) {
         try {
@@ -1745,28 +1733,60 @@
               question: question,
               option: option
             })
-          }).then(() => updateSingleQuestionStats(question)).catch(console.error);
+          }).then(() => syncStudentState()).catch(console.error);
         } catch (e) {
           console.error(e);
         }
-      } else {
-        renderLocalMockStats(question);
       }
     }
 
-    async function updateSingleQuestionStats(question) {
-      if (!SCRIPT_URL) {
-        renderLocalMockStats(question);
-        return;
-      }
+    async function syncStudentState() {
+      if (!SCRIPT_URL) return;
       try {
-        const resp = await fetch(SCRIPT_URL);
+        const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
         const data = await resp.json();
-        if (data && data.stats && data.stats[question]) {
-          renderQuestionMiniChart(question, data.stats[question]);
+        if (!data || data.status !== 'success') return;
+
+        const serverStep = Math.max(1, Math.min(4, Number(data.activeStep) || 1));
+        const serverRevealed = Array.isArray(data.revealed) ? data.revealed.map(Number) : [];
+        const serverSession = Number(data.sessionId) || 1;
+        const savedSession = Number(localStorage.getItem('lingvo_session_id')) || 0;
+
+        if (!savedSession) {
+          localStorage.setItem('lingvo_session_id', String(serverSession));
+        } else if (savedSession !== serverSession) {
+          // Лектор нажал полный сброс — очищаем прошлые ответы на телефоне студента
+          localStorage.setItem('lingvo_session_id', String(serverSession));
+          studentAnswers = { q1: null, q2: null, q3: null };
+          localStorage.removeItem('lingvo_student_answers_v2');
+          document.querySelectorAll('.option-btn.selected').forEach(b => b.classList.remove('selected'));
+          const dlMsg = document.getElementById('download-msg');
+          if (dlMsg) dlMsg.style.display = 'none';
+        }
+
+        latestServerStats = data.stats || null;
+        maxAllowedStep = serverStep;
+        revealedSteps = serverRevealed;
+
+        if (isFirstStudentSync) {
+          isFirstStudentSync = false;
+          lastServerStep = serverStep;
+          if (serverStep !== currentStep) {
+            goToStep(serverStep, true);
+          } else {
+            updateStudentStepperAndControls();
+          }
+          return;
+        }
+
+        if (serverStep !== lastServerStep) {
+          lastServerStep = serverStep;
+          goToStep(serverStep, true);
+        } else {
+          updateStudentStepperAndControls();
         }
       } catch (e) {
-        renderLocalMockStats(question);
+        console.error('Ошибка синхронизации студента:', e);
       }
     }
 
@@ -1783,20 +1803,13 @@
       });
     }
 
-    function renderLocalMockStats(q) {
-      const mock = {
-        q1: { opt1: 18, opt2: 3, opt3: 1 },
-        q2: { opt1: 21, opt2: 4, opt3: 2 },
-        q3: { opt1: 24, opt2: 2, opt3: 1 }
-      };
-      renderQuestionMiniChart(q, mock[q] || { opt1: 10, opt2: 2, opt3: 1 });
-    }
-
     /* ========================================================================
        3. ЛОГИКА РЕЖИМА ПРОЕКТОРА ДЛЯ ЛЕКТОРА (?screen=projector)
        ======================================================================== */
     function initProjectorMode() {
+      renderProjectorSlides();
       document.getElementById('projector-screen').style.display = 'block';
+      syncProjectorToolbar();
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') switchProjectorTab(Math.min(4, currentProjTab + 1));
@@ -1804,10 +1817,33 @@
       });
 
       syncProjector();
-      setInterval(syncProjector, 1000); // Быстрое обновление каждую 1 секунду
+      setInterval(syncProjector, 1000);
     }
 
-    function switchProjectorTab(tabIndex) {
+    function getRevealedSteps() {
+      return [1, 2, 3].filter(n => projState[n] && projState[n].correct);
+    }
+
+    function pushProjectorState() {
+      if (!SCRIPT_URL) return;
+      lastPushAt = Date.now();
+      const banner = document.getElementById('proj-sync-banner');
+      if (banner) banner.style.display = 'none';
+      const resetBtn = document.getElementById('btn-reset-lecture');
+      if (resetBtn) resetBtn.classList.remove('needs-sync');
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'set_state',
+          activeStep: currentProjTab,
+          revealed: getRevealedSteps()
+        })
+      }).catch(console.error);
+    }
+
+    function switchProjectorTab(tabIndex, push = true) {
       currentProjTab = tabIndex;
       document.querySelectorAll('.proj-tab-btn').forEach((btn, idx) => {
         btn.classList.toggle('active', idx + 1 === tabIndex);
@@ -1815,24 +1851,102 @@
       document.querySelectorAll('.projector-focus-slide').forEach((slide, idx) => {
         slide.classList.toggle('active', idx + 1 === tabIndex);
       });
+      syncProjectorToolbar();
+      if (push) pushProjectorState();
+    }
+
+    function resetProjectorLecture() {
+      if (!confirm('Обнулить счётчики голосов и скачиваний и начать заново с Задачи 1?')) {
+        return;
+      }
+
+      [1, 2, 3].forEach(n => {
+        projState[n].hint = false;
+        projState[n].correct = false;
+        applyProjectorSlideState(n);
+      });
+
+      switchProjectorTab(1, false);
+      lastDownloadCount = 0;
+      lastPushAt = Date.now();
+
+      const banner = document.getElementById('proj-sync-banner');
+      if (banner) banner.style.display = 'none';
+      const resetBtn = document.getElementById('btn-reset-lecture');
+      if (resetBtn) resetBtn.classList.remove('needs-sync');
+
+      renderProjectorData({
+        downloads: 0,
+        activeStep: 1,
+        revealed: [],
+        totalStudents: 0,
+        stats: {
+          q1: { opt1: 0, opt2: 0, opt3: 0 },
+          q2: { opt1: 0, opt2: 0, opt3: 0 },
+          q3: { opt1: 0, opt2: 0, opt3: 0 }
+        }
+      });
+
+      if (SCRIPT_URL) {
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'reset_all' })
+        }).then(() => syncProjector()).catch(console.error);
+      }
+    }
+
+    function syncProjectorToolbar() {
+      const btnHint = document.getElementById('btn-toggle-hint');
+      const btnCorrect = document.getElementById('btn-toggle-correct');
+      const isQuestionSlide = currentProjTab >= 1 && currentProjTab <= 3;
+
+      btnHint.style.display = isQuestionSlide ? 'inline-flex' : 'none';
+      btnCorrect.style.display = isQuestionSlide ? 'inline-flex' : 'none';
+      if (!isQuestionSlide) return;
+
+      const st = projState[currentProjTab];
+      btnHint.classList.toggle('active', st.hint);
+      btnHint.innerHTML = st.hint
+        ? '<span>💡 Скрыть подсказку</span>'
+        : '<span>💡 Показать подсказку</span>';
+
+      btnCorrect.classList.toggle('active', st.correct);
+      btnCorrect.innerHTML = st.correct
+        ? '<span>✓ Скрыть верный ответ</span>'
+        : '<span>👁️ Показать верный ответ</span>';
+    }
+
+    function applyProjectorSlideState(slideNum) {
+      const slide = document.getElementById(`proj-slide-${slideNum}`);
+      const st = projState[slideNum];
+      if (!slide || !st) return;
+
+      slide.classList.toggle('show-hint', st.hint);
+      slide.classList.toggle('show-correct', st.correct);
+      slide.querySelectorAll('.is-correct-row .focus-progress-fill').forEach(fill => {
+        fill.classList.toggle('correct', st.correct);
+      });
     }
 
     async function syncProjector() {
       if (!SCRIPT_URL) {
         renderProjectorData({
           downloads: lastDownloadCount || 0,
+          activeStep: currentProjTab,
+          revealed: getRevealedSteps(),
           totalStudents: 28,
           stats: {
             q1: { opt1: 22, opt2: 4, opt3: 2 },
-            q2: { opt1: 24, opt2: 3, opt3: 1 },
-            q3: { opt1: 25, opt2: 2, opt3: 1 }
+            q2: { opt1: 3, opt2: 24, opt3: 1 },
+            q3: { opt1: 2, opt2: 25, opt3: 1 }
           }
         });
         return;
       }
 
       try {
-        const resp = await fetch(SCRIPT_URL);
+        const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
         const data = await resp.json();
         if (data && data.status === 'success') {
           renderProjectorData(data);
@@ -1850,6 +1964,25 @@
       const bigCounter = document.getElementById('proj-big-downloads-num');
       if (bigCounter) bigCounter.textContent = downloads;
 
+      // Проверка рассинхрона (например, после домашнего теста в таблице остался шаг 4)
+      const serverStep = Number(data.activeStep) || 1;
+      const recentlyPushed = (Date.now() - lastPushAt) < 3500;
+      if (isProjectorFirstSync && serverStep !== currentProjTab) {
+        const banner = document.getElementById('proj-sync-banner');
+        const bannerText = document.getElementById('proj-sync-banner-text');
+        const resetBtn = document.getElementById('btn-reset-lecture');
+        if (banner && bannerText) {
+          bannerText.textContent = `Внимание: у студентов сейчас открыт Шаг ${serverStep} (возможно, остался от прошлого теста).`;
+          banner.style.display = 'flex';
+        }
+        if (resetBtn) resetBtn.classList.add('needs-sync');
+      } else if (!recentlyPushed && serverStep === currentProjTab) {
+        const banner = document.getElementById('proj-sync-banner');
+        if (banner) banner.style.display = 'none';
+        const resetBtn = document.getElementById('btn-reset-lecture');
+        if (resetBtn) resetBtn.classList.remove('needs-sync');
+      }
+
       // Салют двухцветных сердечек при новом скачивании студентами
       if (isProjectorFirstSync) {
         lastDownloadCount = downloads;
@@ -1860,9 +1993,12 @@
         lastDownloadCount = downloads;
       }
 
-      ['q1', 'q2', 'q3'].forEach(q => {
+      QUIZ_QUESTIONS.forEach(qObj => {
+        const q = qObj.id;
+        const slideNum = qObj.stepNum;
         const qStats = (data.stats && data.stats[q]) || { opt1: 0, opt2: 0, opt3: 0 };
         const total = (qStats.opt1 || 0) + (qStats.opt2 || 0) + (qStats.opt3 || 0);
+        const isAnswerShown = projState[slideNum] && projState[slideNum].correct;
 
         ['opt1', 'opt2', 'opt3'].forEach(opt => {
           const row = document.querySelector(`#proj-chart-${q} .focus-chart-row[data-opt="${opt}"]`);
@@ -1875,7 +2011,7 @@
             const fill = row.querySelector('.focus-progress-fill');
             fill.style.width = pct + '%';
 
-            if (showCorrect && row.classList.contains('is-correct-row')) {
+            if (isAnswerShown && row.classList.contains('is-correct-row')) {
               fill.classList.add('correct');
             } else {
               fill.classList.remove('correct');
@@ -1885,20 +2021,21 @@
       });
     }
 
-    function toggleProjectorCorrect() {
-      showCorrect = !showCorrect;
-      const btn = document.getElementById('btn-toggle-correct');
-      btn.classList.toggle('active', showCorrect);
-      btn.innerHTML = showCorrect 
-        ? '<span>✓ Скрыть верный ответ</span>' 
-        : '<span>👁️ Показать верный ответ</span>';
+    function toggleProjectorHint() {
+      const st = projState[currentProjTab];
+      if (!st) return;
+      st.hint = !st.hint;
+      applyProjectorSlideState(currentProjTab);
+      syncProjectorToolbar();
+    }
 
-      document.querySelectorAll('.projector-focus-slide').forEach(s => {
-        s.classList.toggle('show-correct', showCorrect);
-      });
-      document.querySelectorAll('.is-correct-row .focus-progress-fill').forEach(fill => {
-        fill.classList.toggle('correct', showCorrect);
-      });
+    function toggleProjectorCorrect() {
+      const st = projState[currentProjTab];
+      if (!st) return;
+      st.correct = !st.correct;
+      applyProjectorSlideState(currentProjTab);
+      syncProjectorToolbar();
+      pushProjectorState();
     }
 
     if (isProjector) {
