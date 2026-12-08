@@ -1052,21 +1052,6 @@
       50% { transform: scale(1.06); }
     }
 
-    .proj-download-notice {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 1000;
-      padding: 14px 20px;
-      border: 1px solid var(--cherry-border);
-      border-radius: 16px;
-      background: #fff;
-      color: var(--cherry);
-      font-size: 1.25rem;
-      font-weight: 800;
-      box-shadow: 0 6px 28px var(--cherry-glow);
-    }
-
     /* ==========================================================================
        12. ХОЛСТ СЕРДЕЧЕК (CANVAS OVERLAY) СО СВЕТЯЩИМСЯ ОРЕОЛОМ
        ========================================================================== */
@@ -1215,7 +1200,7 @@
     </header>
 
     <div id="proj-sync-banner" class="proj-sync-banner">
-      <span id="proj-sync-banner-text">У студентов открыт другой шаг (возможно, с прошлого теста).</span>
+      <span id="proj-sync-banner-text">У студентов открыт другой шаг.</span>
       <button class="btn-toggle-answers active" onclick="resetProjectorLecture()">
         <span>↺ Сбросить всё и начать с Задачи 1</span>
       </button>
@@ -1242,14 +1227,7 @@
         Презентация лекции (.pptx): три классификации, морфологические типы и разбор кейсов для русского, английского и китайского
       </p>
 
-      <div style="margin-top:30px;">
-        <button class="btn-toggle-answers" onclick="launchHearts(35)">
-          <span>Запустить салют сердечек (Тест) 💙🍒</span>
-        </button>
-      </div>
     </section>
-
-    <div id="proj-download-notice" class="proj-download-notice" role="status" hidden></div>
 
     <footer class="app-footer">
       <p>Стенд обновляется каждую секунду (Live Sync 1 сек) • <a href="?">Открыть режим студента</a></p>
@@ -1399,7 +1377,6 @@
     let currentProjTab = 1;
     let lastDownloadCount = 0;
     let lastDownloadSession = null;
-    let downloadNoticeTimeout;
     let isProjectorFirstSync = true;
     let projectorSyncInProgress = false;
     let lastPushAt = 0;
@@ -1901,10 +1878,6 @@
       switchProjectorTab(1, false);
       lastPushAt = Date.now();
 
-      const notice = document.getElementById('proj-download-notice');
-      clearTimeout(downloadNoticeTimeout);
-      notice.hidden = true;
-
       const banner = document.getElementById('proj-sync-banner');
       if (banner) banner.style.display = 'none';
       const resetBtn = document.getElementById('btn-reset-lecture');
@@ -1965,22 +1938,7 @@
     }
 
     async function syncProjector() {
-      if (!SCRIPT_URL) {
-        renderProjectorData({
-          downloads: lastDownloadCount || 0,
-          activeStep: currentProjTab,
-          revealed: getRevealedSteps(),
-          totalStudents: 28,
-          stats: {
-            q1: { opt1: 22, opt2: 4, opt3: 2 },
-            q2: { opt1: 3, opt2: 24, opt3: 1 },
-            q3: { opt1: 2, opt2: 25, opt3: 1 }
-          }
-        });
-        return;
-      }
-
-      if (projectorSyncInProgress) return;
+      if (!SCRIPT_URL || projectorSyncInProgress) return;
       projectorSyncInProgress = true;
       try {
         const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
@@ -2003,7 +1961,7 @@
       const bigCounter = document.getElementById('proj-big-downloads-num');
       if (bigCounter) bigCounter.textContent = downloads;
 
-      // Проверка рассинхрона (например, после домашнего теста в таблице остался шаг 4)
+      // При первом подключении проверяем, совпадают ли шаги лектора и студентов.
       const serverStep = Number(data.activeStep) || 1;
       const recentlyPushed = (Date.now() - lastPushAt) < 3500;
       if (isProjectorFirstSync && serverStep !== currentProjTab) {
@@ -2011,7 +1969,7 @@
         const bannerText = document.getElementById('proj-sync-banner-text');
         const resetBtn = document.getElementById('btn-reset-lecture');
         if (banner && bannerText) {
-          bannerText.textContent = `Внимание: у студентов сейчас открыт Шаг ${serverStep} (возможно, остался от прошлого теста).`;
+          bannerText.textContent = `У студентов сейчас открыт шаг ${serverStep}.`;
           banner.style.display = 'flex';
         }
         if (resetBtn) resetBtn.classList.add('needs-sync');
@@ -2027,11 +1985,6 @@
         const session = Number(data.sessionId) || 1;
         const previous = session === lastDownloadSession ? lastDownloadCount : 0;
         if (!isProjectorFirstSync && downloads > previous) {
-          const notice = document.getElementById('proj-download-notice');
-          notice.textContent = `Скачиваний: ${downloads} 💙🍒`;
-          notice.hidden = false;
-          clearTimeout(downloadNoticeTimeout);
-          downloadNoticeTimeout = setTimeout(() => { notice.hidden = true; }, 3000);
           const diff = Math.min(downloads - previous, 25);
           launchHearts(Math.max(30, diff * 15));
         }
