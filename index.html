@@ -1052,6 +1052,21 @@
       50% { transform: scale(1.06); }
     }
 
+    .proj-download-notice {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1000;
+      padding: 14px 20px;
+      border: 1px solid var(--cherry-border);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--cherry);
+      font-size: 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 6px 28px var(--cherry-glow);
+    }
+
     /* ==========================================================================
        12. ХОЛСТ СЕРДЕЧЕК (CANVAS OVERLAY) СО СВЕТЯЩИМСЯ ОРЕОЛОМ
        ========================================================================== */
@@ -1136,14 +1151,12 @@
             Скачайте презентацию лекции для повторения материала и подготовки к семинару:
           </p>
 
-          <a id="btn-download-file" href="presentation.pptx" download="Классификация_языков_Презентация.pptx" target="_blank" class="btn-download-pdf">
+          <a id="btn-download-file" href="presentation.pptx" download="Классификация_языков_Презентация.pptx" class="btn-download-pdf">
             <span>Скачать презентацию (.pptx)</span>
             <span style="font-size:20px;">💙🍒</span>
           </a>
 
-          <div id="download-msg" class="download-success-msg">
-            Спасибо! Презентация скачивается. Синие и вишнёвые сердечки уже летят на проектор! 💙🍒
-          </div>
+          <div id="download-msg" class="download-success-msg" role="status"></div>
 
           <div style="margin-top: 22px; padding-top: 16px; border-top: 1px dashed rgba(221, 140, 150, 0.35); font-size: 13px; color: var(--text-muted);">
             🧭 <strong>Три координаты темы:</strong> генеалогия (родство), типология (строение слова), ареал (контакты языков).
@@ -1235,6 +1248,8 @@
         </button>
       </div>
     </section>
+
+    <div id="proj-download-notice" class="proj-download-notice" role="status" hidden></div>
 
     <footer class="app-footer">
       <p>Стенд обновляется каждую секунду (Live Sync 1 сек) • <a href="?">Открыть режим студента</a></p>
@@ -1383,7 +1398,10 @@
 
     let currentProjTab = 1;
     let lastDownloadCount = 0;
+    let lastDownloadSession = null;
+    let downloadNoticeTimeout;
     let isProjectorFirstSync = true;
+    let projectorSyncInProgress = false;
     let lastPushAt = 0;
 
     // Независимое состояние подсказки и правильного ответа для каждого вопроса (1, 2, 3)
@@ -1624,14 +1642,17 @@
 
       // Скачивание презентации + Двухцветный салют сердечек (Синие + Вишнёвые)
       const btnDownload = document.getElementById('btn-download-file');
-      btnDownload.addEventListener('click', (e) => {
+      btnDownload.addEventListener('click', async () => {
+        const downloadMsg = document.getElementById('download-msg');
+        downloadMsg.textContent = 'Презентация скачивается. Передаём отметку на проектор…';
+        downloadMsg.style.display = 'block';
+
         const rect = btnDownload.getBoundingClientRect();
         const bx = rect ? (rect.left + rect.width / 2) : (window.innerWidth / 2);
         const by = rect ? (rect.top + rect.height / 2) : (window.innerHeight * 0.7);
         launchHearts(30, bx, by);
         launchHearts(30);
 
-        document.getElementById('download-msg').style.display = 'block';
         btnDownload.style.pointerEvents = 'none';
         btnDownload.style.opacity = '0.7';
         setTimeout(() => {
@@ -1639,12 +1660,23 @@
           btnDownload.style.opacity = '1';
         }, 3000);
 
-        if (SCRIPT_URL) {
-          fetch(SCRIPT_URL, {
+        try {
+          // Запрос должен продолжиться, даже если браузер откроет экран загрузки.
+          const response = await fetch(SCRIPT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'increment_download' })
-          }).catch(console.error);
+            body: JSON.stringify({ action: 'increment_download' }),
+            keepalive: true
+          });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'success' ||
+              result.action !== 'increment_download' || !Number.isInteger(result.downloads)) {
+            throw new Error(result.message || `HTTP ${response.status}`);
+          }
+          downloadMsg.textContent = 'Презентация скачивается. Скачивание учтено на проекторе! 💙🍒';
+        } catch (err) {
+          downloadMsg.textContent = 'Презентация скачивается. Подтверждение для счётчика проектора не получено.';
+          console.error('Ошибка записи скачивания:', err);
         }
       });
     }
@@ -1867,8 +1899,11 @@
       });
 
       switchProjectorTab(1, false);
-      lastDownloadCount = 0;
       lastPushAt = Date.now();
+
+      const notice = document.getElementById('proj-download-notice');
+      clearTimeout(downloadNoticeTimeout);
+      notice.hidden = true;
 
       const banner = document.getElementById('proj-sync-banner');
       if (banner) banner.style.display = 'none';
@@ -1885,7 +1920,7 @@
           q2: { opt1: 0, opt2: 0, opt3: 0 },
           q3: { opt1: 0, opt2: 0, opt3: 0 }
         }
-      });
+      }, false);
 
       if (SCRIPT_URL) {
         fetch(SCRIPT_URL, {
@@ -1945,6 +1980,8 @@
         return;
       }
 
+      if (projectorSyncInProgress) return;
+      projectorSyncInProgress = true;
       try {
         const resp = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
         const data = await resp.json();
@@ -1953,13 +1990,15 @@
         }
       } catch (err) {
         console.error('Ошибка синхронизации проектора:', err);
+      } finally {
+        projectorSyncInProgress = false;
       }
     }
 
-    function renderProjectorData(data) {
+    function renderProjectorData(data, fromServer = true) {
       document.getElementById('proj-metric-students').textContent = data.totalStudents || 0;
       
-      const downloads = data.downloads || 0;
+      const downloads = Number(data.downloads) || 0;
       document.getElementById('proj-metric-downloads').textContent = downloads;
       const bigCounter = document.getElementById('proj-big-downloads-num');
       if (bigCounter) bigCounter.textContent = downloads;
@@ -1984,13 +2023,21 @@
       }
 
       // Салют двухцветных сердечек при новом скачивании студентами
-      if (isProjectorFirstSync) {
+      if (fromServer) {
+        const session = Number(data.sessionId) || 1;
+        const previous = session === lastDownloadSession ? lastDownloadCount : 0;
+        if (!isProjectorFirstSync && downloads > previous) {
+          const notice = document.getElementById('proj-download-notice');
+          notice.textContent = `Скачиваний: ${downloads} 💙🍒`;
+          notice.hidden = false;
+          clearTimeout(downloadNoticeTimeout);
+          downloadNoticeTimeout = setTimeout(() => { notice.hidden = true; }, 3000);
+          const diff = Math.min(downloads - previous, 25);
+          launchHearts(Math.max(30, diff * 15));
+        }
         lastDownloadCount = downloads;
+        lastDownloadSession = session;
         isProjectorFirstSync = false;
-      } else if (downloads > lastDownloadCount) {
-        const diff = Math.min(downloads - lastDownloadCount, 25);
-        launchHearts(Math.max(30, diff * 15));
-        lastDownloadCount = downloads;
       }
 
       QUIZ_QUESTIONS.forEach(qObj => {
